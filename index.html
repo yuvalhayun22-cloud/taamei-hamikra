@@ -148,7 +148,11 @@ body.has-img .strip{background:transparent}
 </style>
 </head>
 <body>
-<script>if(!location.hash)document.body.className="onentry nomove"</script>
+<script>
+/* the entry page is the front door: every fresh visit starts there, even from an old link like #taamim; once someone has entered, reloads stay where they are */
+try{ if(!sessionStorage.getItem("entered")&&location.hash) history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+if(!location.hash)document.body.className="onentry nomove"
+</script>
 
 <div class="strip"></div>
 
@@ -500,6 +504,7 @@ let entering = false;
 function enter() {
   if (route !== "entry" || entering) return;
   entering = true;
+  try { sessionStorage.setItem("entered", "1"); } catch (e) {}
   const body = document.body, end = targetAngle();
   const finish = () => { entering = false; body.classList.remove("fromentry"); };
   const swap = () => { body.classList.add("fromentry"); history.replaceState(null, "", "#system"); applyRoute(false); };
